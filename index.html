@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Money HQ — Personal Budget App</title>
-  <meta name="theme-color" content="#050507" />
+  <meta name="theme-color" content="#0B0912" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Money HQ" />
-  <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050507'/%3E%3Cpolygon points='32,8 54,32 32,56 10,32' fill='none' stroke='%23E8F3FF' stroke-width='2.5'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='system-ui,sans-serif' font-size='18' font-weight='900' fill='%23FFFFFF'%3EHQ%3C/text%3E%3C/svg%3E" />
+  <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B0912'/%3E%3Cpolygon points='32,8 54,32 32,56 10,32' fill='%237E22CE' stroke='%23E8F3FF' stroke-width='2.2'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-family='system-ui,sans-serif' font-size='17' font-weight='900' fill='%23FFFFFF'%3EHQ%3C/text%3E%3C/svg%3E" />
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="pwa-manifest" rel="manifest" href="" />
   <script>
@@ -20,24 +20,22 @@
         canvas.height = size;
         const ctx = canvas.getContext('2d');
 
-        // Pitch-black obsidian base with subtle diamond sheen
+        // Equal-parts black, purple & diamond icon backdrop
         const bgGrad = ctx.createLinearGradient(0, 0, size, size);
-        bgGrad.addColorStop(0, '#040406');
-        bgGrad.addColorStop(0.5, '#111218');
-        bgGrad.addColorStop(1, '#1A1424');
+        bgGrad.addColorStop(0, '#07060B');
+        bgGrad.addColorStop(0.5, '#3B146B');
+        bgGrad.addColorStop(1, '#121524');
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, size, size);
 
-        // Faceted diamond outer frame
-        ctx.strokeStyle = 'rgba(232, 243, 255, 0.72)';
+        ctx.strokeStyle = '#E8F3FF';
         ctx.lineWidth = 8;
         ctx.strokeRect(26, 26, size - 52, size - 52);
 
-        // Center diamond medallion
-        const gemGrad = ctx.createLinearGradient(128, 110, 384, 330);
+        const gemGrad = ctx.createLinearGradient(120, 100, 392, 350);
         gemGrad.addColorStop(0, '#FFFFFF');
-        gemGrad.addColorStop(0.45, '#CFE4FF');
-        gemGrad.addColorStop(1, '#8B5CF6');
+        gemGrad.addColorStop(0.45, '#A855F7');
+        gemGrad.addColorStop(1, '#0F101A');
         ctx.fillStyle = gemGrad;
         ctx.beginPath();
         ctx.moveTo(256, 98);
@@ -47,8 +45,7 @@
         ctx.closePath();
         ctx.fill();
 
-        // Facet lines
-        ctx.strokeStyle = 'rgba(5, 5, 7, 0.25)';
+        ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(120, 224);
@@ -57,14 +54,12 @@
         ctx.lineTo(256, 350);
         ctx.stroke();
 
-        // Monogram
-        ctx.fillStyle = '#050507';
+        ctx.fillStyle = '#FFFFFF';
         ctx.font = '900 92px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('HQ', 256, 226);
 
-        // Subtitle
         ctx.fillStyle = '#E8F3FF';
         ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         ctx.fillText('MONEY HQ', 256, 412);
@@ -78,8 +73,8 @@
           short_name: 'Money HQ',
           start_url: '.',
           display: 'standalone',
-          background_color: '#050507',
-          theme_color: '#0B0B10',
+          background_color: '#0B0912',
+          theme_color: '#3B146B',
           icons: [
             { src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
           ]
@@ -92,28 +87,30 @@
   </script>
   <style>
     /* ============================================================
-       DESIGN TOKENS — Noir Black, Diamond Facets & Subtle Violet
+       DESIGN TOKENS — Balanced Black, Royal Purple & Diamond
        ============================================================ */
     :root {
-      --bg-black: #050507;
-      --bg-outer: #020203;
-      --surface-card: #0D0E13;
-      --surface-elevated: #151720;
+      --bg-black: #09080F;
+      --bg-outer: #040307;
+      --surface-card: #141022;
+      --surface-elevated: #22163B;
+      --purple-core: #6D28D9;
+      --purple-bright: #A855F7;
+      --purple-soft: #D8B4FE;
       --diamond: #E8F3FF;
       --diamond-bright: #FFFFFF;
-      --diamond-ice: #B9D8FF;
-      --diamond-tint: rgba(232, 243, 255, 0.1);
-      --border-diamond: rgba(232, 243, 255, 0.32);
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --accent-violet: #8B5CF6;
+      --diamond-ice: #C7E0FF;
+      --diamond-tint: rgba(232, 243, 255, 0.14);
+      --border-diamond: rgba(232, 243, 255, 0.44);
+      --border-purple: rgba(168, 85, 247, 0.48);
       --text-main: #F8FAFC;
-      --text-muted: #9AA3B8;
+      --text-muted: #C2B8D6;
       --emerald: #34D399;
-      --emerald-bg: rgba(16, 185, 129, 0.15);
+      --emerald-bg: rgba(16, 185, 129, 0.16);
       --crimson: #F87171;
       --crimson-bg: rgba(239, 68, 68, 0.18);
-      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.65);
-      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.85);
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.6);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.8);
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
@@ -140,20 +137,18 @@
       margin: 0 auto;
       min-height: 100vh;
       background:
-        radial-gradient(circle at 50% -10%, rgba(232, 243, 255, 0.14) 0%, transparent 48%),
-        radial-gradient(circle at 85% 18%, rgba(139, 92, 246, 0.08) 0%, transparent 42%),
-        var(--bg-black);
+        linear-gradient(160deg, rgba(9, 8, 15, 0.96) 0%, rgba(45, 18, 84, 0.92) 52%, rgba(15, 22, 38, 0.96) 100%);
       position: relative;
       padding-bottom: 94px;
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 0 60px rgba(109, 40, 217, 0.35);
     }
 
-    /* Sticky Header */
+    /* Sticky Header: Equal Black, Purple & Diamond */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(165deg, #040406 0%, #0E1017 65%, #161221 100%);
+      background: linear-gradient(135deg, #09080F 0%, #4C1D95 52%, #1B2845 100%);
       color: var(--diamond-bright);
       padding: 16px 16px 14px;
       border-bottom: 1.5px solid var(--border-diamond);
@@ -177,15 +172,15 @@
       width: 36px;
       height: 36px;
       border-radius: 11px;
-      background: linear-gradient(135deg, #FFFFFF 0%, #CFE4FF 55%, #8B5CF6 100%);
-      color: var(--bg-black);
+      background: linear-gradient(135deg, #09080F 0%, #9333EA 50%, #FFFFFF 100%);
+      color: var(--diamond-bright);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
       font-size: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 16px rgba(232, 243, 255, 0.25);
+      border: 1.5px solid var(--border-diamond);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
     }
 
     .brand-text h1 {
@@ -203,7 +198,7 @@
     }
 
     .btn-diamond {
-      background: linear-gradient(135deg, #FFFFFF 0%, #D9ECFF 65%, #B9D8FF 100%);
+      background: linear-gradient(135deg, #FFFFFF 0%, #E8F3FF 45%, #C084FC 100%);
       color: var(--bg-black);
       border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: 999px;
@@ -214,7 +209,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      box-shadow: 0 0 14px rgba(232, 243, 255, 0.22);
+      box-shadow: 0 0 14px rgba(232, 243, 255, 0.28);
       transition: transform 0.12s ease;
     }
 
@@ -224,7 +219,7 @@
 
     .header-summary {
       margin-top: 12px;
-      background: rgba(255, 255, 255, 0.04);
+      background: linear-gradient(90deg, rgba(9, 8, 15, 0.72) 0%, rgba(109, 40, 217, 0.35) 55%, rgba(232, 243, 255, 0.12) 100%);
       border: 1px solid var(--border-diamond);
       border-radius: var(--radius-md);
       padding: 10px 12px;
@@ -238,7 +233,7 @@
       font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--diamond-ice);
+      color: var(--purple-soft);
       font-weight: 700;
     }
 
@@ -264,7 +259,7 @@
 
     .income-pill {
       flex-shrink: 0;
-      background: rgba(232, 243, 255, 0.1);
+      background: rgba(168, 85, 247, 0.24);
       border: 1px solid var(--border-diamond);
       color: var(--diamond);
       font-size: 11px;
@@ -278,8 +273,8 @@
     }
 
     .income-pill.primary {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(147, 51, 234, 0.38));
+      border-color: var(--diamond-bright);
       color: var(--diamond-bright);
     }
 
@@ -304,8 +299,8 @@
 
     /* Cards & Badges */
     .card {
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-subtle);
+      background: linear-gradient(160deg, #100E18 0%, #1C1330 60%, #131B2E 100%);
+      border: 1px solid var(--border-purple);
       border-radius: var(--radius-lg);
       padding: 16px;
       box-shadow: var(--shadow-sm);
@@ -337,10 +332,10 @@
       gap: 4px;
     }
 
-    .badge-noir {
-      background: var(--surface-elevated);
-      color: var(--diamond-ice);
-      border: 1px solid var(--border-subtle);
+    .badge-purple {
+      background: rgba(126, 34, 206, 0.36);
+      color: var(--purple-soft);
+      border: 1px solid var(--border-purple);
     }
 
     .badge-diamond {
@@ -361,7 +356,7 @@
 
     /* Hero Card */
     .hero-card {
-      background: linear-gradient(145deg, #090A0F 0%, #161824 55%, #1B1528 100%);
+      background: linear-gradient(135deg, #09080F 0%, #581C87 52%, #1E3A5F 100%);
       color: var(--diamond-bright);
       border: 1.5px solid var(--border-diamond);
       border-radius: 22px;
@@ -399,12 +394,12 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-diamond);
     }
 
     .hero-stat-label {
       font-size: 10px;
-      color: var(--text-muted);
+      color: var(--purple-soft);
       text-transform: uppercase;
       font-weight: 600;
     }
@@ -424,7 +419,7 @@
       padding: 11px 12px;
       border-radius: var(--radius-md);
       background-color: var(--surface-elevated);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-purple);
       margin-bottom: 8px;
     }
 
@@ -433,7 +428,7 @@
     }
 
     .split-row.highlight {
-      background: linear-gradient(135deg, rgba(232, 243, 255, 0.12), rgba(139, 92, 246, 0.08));
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.34), rgba(232, 243, 255, 0.14));
       border-color: var(--border-diamond);
     }
 
@@ -482,10 +477,10 @@
       transition: width 0.25s ease;
     }
 
-    .seg-bills { background-color: #FFFFFF; }
-    .seg-food { background-color: #93C5FD; }
+    .seg-bills { background-color: #9333EA; }
+    .seg-food { background-color: #FFFFFF; }
     .seg-save { background-color: #34D399; }
-    .seg-flex { background-color: #8B5CF6; }
+    .seg-flex { background-color: #93C5FD; }
 
     .legend-grid {
       display: grid;
@@ -515,7 +510,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 8px 0;
-      border-bottom: 1px dashed var(--border-subtle);
+      border-bottom: 1px dashed var(--border-purple);
       font-size: 13px;
     }
 
@@ -525,7 +520,7 @@
     }
 
     .extra-card {
-      background: linear-gradient(135deg, rgba(232, 243, 255, 0.08) 0%, rgba(139, 92, 246, 0.12) 100%);
+      background: linear-gradient(135deg, rgba(15, 13, 24, 0.85) 0%, rgba(109, 40, 217, 0.45) 55%, rgba(232, 243, 255, 0.16) 100%);
       border: 1.5px solid var(--border-diamond);
       border-radius: var(--radius-lg);
       padding: 16px;
@@ -544,12 +539,12 @@
       color: var(--text-muted);
     }
 
-    /* Sliders */
+    /* Expenses (Sliders) */
     .sticky-surplus-bar {
       position: sticky;
       top: 126px;
       z-index: 20;
-      background-color: #0B0C11;
+      background: linear-gradient(90deg, #09080F 0%, #581C87 60%, #1E3A5F 100%);
       color: var(--diamond-bright);
       border: 1px solid var(--border-diamond);
       border-radius: 999px;
@@ -567,14 +562,14 @@
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--diamond-ice);
+      color: var(--purple-soft);
       font-weight: 800;
       margin: 6px 0 8px 4px;
     }
 
     .slider-item {
       padding: 11px 0;
-      border-bottom: 1px solid var(--border-subtle);
+      border-bottom: 1px solid rgba(232, 243, 255, 0.14);
     }
 
     .slider-item:last-child {
@@ -600,7 +595,7 @@
     }
 
     .slider-value-badge {
-      background: var(--diamond-tint);
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.35), rgba(232, 243, 255, 0.14));
       border: 1px solid var(--border-diamond);
       color: var(--diamond);
       font-size: 12px;
@@ -627,7 +622,7 @@
       width: 100%;
       height: 7px;
       border-radius: 999px;
-      background: var(--surface-elevated);
+      background: linear-gradient(90deg, #1E1633 0%, #6D28D9 60%, #CFE4FF 100%);
       outline: none;
       cursor: pointer;
     }
@@ -638,9 +633,9 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #FFFFFF 0%, #CFE4FF 75%, #8B5CF6 100%);
-      border: 2px solid var(--bg-black);
-      box-shadow: 0 0 10px rgba(232, 243, 255, 0.7);
+      background: linear-gradient(135deg, #FFFFFF 0%, #C084FC 65%, #09080F 100%);
+      border: 2px solid var(--diamond-bright);
+      box-shadow: 0 0 12px rgba(232, 243, 255, 0.65);
       cursor: pointer;
     }
 
@@ -648,9 +643,9 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #FFFFFF 0%, #CFE4FF 75%, #8B5CF6 100%);
-      border: 2px solid var(--bg-black);
-      box-shadow: 0 0 10px rgba(232, 243, 255, 0.7);
+      background: linear-gradient(135deg, #FFFFFF 0%, #C084FC 65%, #09080F 100%);
+      border: 2px solid var(--diamond-bright);
+      box-shadow: 0 0 12px rgba(232, 243, 255, 0.65);
       cursor: pointer;
     }
 
@@ -672,8 +667,8 @@
 
     /* Goals */
     .goal-card {
-      background: var(--surface-card);
-      border: 1px solid var(--border-subtle);
+      background: linear-gradient(160deg, #100E18 0%, #241442 60%, #131B2E 100%);
+      border: 1px solid var(--border-purple);
       border-radius: var(--radius-lg);
       padding: 16px;
       margin-bottom: 12px;
@@ -711,7 +706,7 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #93C5FD 0%, #FFFFFF 65%, #8B5CF6 100%);
+      background: linear-gradient(90deg, #7E22CE 0%, #C084FC 50%, #FFFFFF 100%);
       border-radius: 999px;
       transition: width 0.3s ease;
     }
@@ -733,7 +728,7 @@
 
     .btn-chip {
       background: var(--surface-elevated);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-purple);
       color: var(--diamond);
       font-size: 11px;
       font-weight: 700;
@@ -743,9 +738,9 @@
     }
 
     .btn-chip.accent {
-      background: linear-gradient(135deg, #FFFFFF 0%, #CFE4FF 100%);
+      background: linear-gradient(135deg, #FFFFFF 0%, #C084FC 100%);
       color: var(--bg-black);
-      border-color: rgba(255, 255, 255, 0.85);
+      border-color: var(--diamond-bright);
     }
 
     /* AI Chat */
@@ -770,7 +765,7 @@
 
     .prompt-chip {
       flex-shrink: 0;
-      background: var(--diamond-tint);
+      background: rgba(147, 51, 234, 0.28);
       border: 1px solid var(--border-diamond);
       color: var(--diamond);
       font-size: 11px;
@@ -783,8 +778,8 @@
     .chat-messages {
       flex: 1;
       overflow-y: auto;
-      background: #08090D;
-      border: 1px solid var(--border-subtle);
+      background: #0B0912;
+      border: 1px solid var(--border-purple);
       border-radius: var(--radius-lg);
       padding: 14px;
       display: flex;
@@ -804,9 +799,9 @@
 
     .bubble.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, #FFFFFF 0%, #CFE4FF 100%);
+      background: linear-gradient(135deg, #FFFFFF 0%, #D8B4FE 55%, #7E22CE 100%);
       color: var(--bg-black);
-      font-weight: 600;
+      font-weight: 700;
       border-bottom-right-radius: 4px;
     }
 
@@ -814,14 +809,14 @@
       align-self: flex-start;
       background: var(--surface-elevated);
       color: var(--diamond);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-purple);
       border-bottom-left-radius: 4px;
     }
 
     .ai-action-card {
       align-self: flex-start;
       max-width: 92%;
-      background: linear-gradient(145deg, #131520 0%, #0A0B10 100%);
+      background: linear-gradient(145deg, #271347 0%, #0D0B14 100%);
       border: 1.5px solid var(--border-diamond);
       border-radius: 16px;
       padding: 11px 13px;
@@ -847,7 +842,7 @@
     .ai-action-list {
       list-style: none;
       font-size: 12px;
-      color: var(--diamond-ice);
+      color: var(--purple-soft);
       font-weight: 600;
       margin-bottom: 8px;
     }
@@ -881,7 +876,7 @@
     .chat-input {
       flex: 1;
       background: var(--surface-card);
-      border: 1.5px solid var(--border-subtle);
+      border: 1.5px solid var(--border-purple);
       border-radius: 14px;
       padding: 12px 14px;
       font-size: 13px;
@@ -894,7 +889,7 @@
     }
 
     .chat-send {
-      background: linear-gradient(135deg, #FFFFFF 0%, #CFE4FF 100%);
+      background: linear-gradient(135deg, #FFFFFF 0%, #C084FC 100%);
       color: var(--bg-black);
       border: none;
       border-radius: 14px;
@@ -912,7 +907,7 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 480px;
-      background: rgba(5, 5, 7, 0.96);
+      background: linear-gradient(90deg, #09080F 0%, #3B146B 55%, #111827 100%);
       backdrop-filter: blur(12px);
       border-top: 1.5px solid var(--border-diamond);
       display: grid;
@@ -948,7 +943,7 @@
 
     .nav-btn.active .nav-icon {
       transform: scale(1.1);
-      color: var(--diamond-ice);
+      color: var(--purple-soft);
     }
 
     /* Modals */
@@ -968,7 +963,7 @@
     }
 
     .modal-box {
-      background: var(--surface-card);
+      background: linear-gradient(160deg, #100E18 0%, #241442 60%, #131B2E 100%);
       border: 1.5px solid var(--border-diamond);
       border-radius: 22px;
       width: 100%;
@@ -1011,7 +1006,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--diamond-ice);
+      color: var(--purple-soft);
       margin-bottom: 5px;
     }
 
@@ -1019,7 +1014,7 @@
     .form-field select {
       width: 100%;
       padding: 10px 12px;
-      border: 1.5px solid var(--border-subtle);
+      border: 1.5px solid var(--border-purple);
       border-radius: var(--radius-sm);
       font-size: 14px;
       color: var(--diamond-bright);
@@ -1037,7 +1032,7 @@
       align-items: center;
       gap: 8px;
       background: var(--diamond-tint);
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-purple);
       padding: 10px;
       border-radius: var(--radius-sm);
       font-size: 12px;
@@ -1068,7 +1063,7 @@
     }
 
     .btn-save {
-      background: linear-gradient(135deg, #FFFFFF 0%, #CFE4FF 100%);
+      background: linear-gradient(135deg, #FFFFFF 0%, #C084FC 100%);
       color: var(--bg-black);
     }
 
@@ -1083,7 +1078,7 @@
       top: 16px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
-      background: #0B0C11;
+      background: #1B1230;
       color: var(--diamond-bright);
       border: 1px solid var(--border-diamond);
       padding: 9px 16px;
@@ -1111,7 +1106,7 @@
           <div class="brand-icon">◆</div>
           <div class="brand-text">
             <h1>Money HQ</h1>
-            <span>Black &amp; Diamond Edition</span>
+            <span>Black · Purple · Diamond</span>
           </div>
         </div>
         <button class="btn-diamond" id="openAddIncomeBtn">+ Add Income</button>
@@ -1153,7 +1148,7 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Paycheck Split Plan</h2>
-            <span class="badge badge-noir" id="splitFreqLabel">Add Income</span>
+            <span class="badge badge-purple" id="splitFreqLabel">Add Income</span>
           </div>
           <div class="split-row highlight">
             <div class="split-info">
@@ -1199,10 +1194,10 @@
             <div class="bar-seg seg-flex" id="barFlex" style="width: 0%;"></div>
           </div>
           <div class="legend-grid">
-            <div class="legend-item"><span class="dot" style="background: #FFFFFF;"></span>Fixed Bills</div>
-            <div class="legend-item"><span class="dot" style="background: #93C5FD;"></span>Groceries</div>
+            <div class="legend-item"><span class="dot" style="background: #9333EA;"></span>Fixed Bills</div>
+            <div class="legend-item"><span class="dot" style="background: #FFFFFF;"></span>Groceries</div>
             <div class="legend-item"><span class="dot" style="background: #34D399;"></span>Savings</div>
-            <div class="legend-item"><span class="dot" style="background: #8B5CF6;"></span>Flex Cash</div>
+            <div class="legend-item"><span class="dot" style="background: #93C5FD;"></span>Flex Cash</div>
           </div>
           <div id="categorySummaryList"></div>
         </div>
@@ -1214,7 +1209,7 @@
         </div>
       </section>
 
-      <!-- TAB 2: SLIDERS -->
+      <!-- TAB 2: EXPENSES -->
       <section id="tab-expenses" class="tab-panel">
         <div class="sticky-surplus-bar">
           <span>Live Monthly Surplus</span>
@@ -1224,7 +1219,7 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">Fixed Bills &amp; Housing</h2>
-            <span class="badge badge-noir">Monthly</span>
+            <span class="badge badge-purple">Monthly</span>
           </div>
           <div id="fixedSlidersList"></div>
         </div>
@@ -1292,9 +1287,9 @@
         <span class="nav-icon">◆</span>
         <span>Overview</span>
       </button>
-      <button class="nav-btn" data-tab="sliders">
+      <button class="nav-btn" data-tab="expenses">
         <span class="nav-icon">⇄</span>
-        <span>Sliders</span>
+        <span>Expenses</span>
       </button>
       <button class="nav-btn" data-tab="goals">
         <span class="nav-icon">✦</span>
@@ -1427,8 +1422,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'money_hq_black_diamond_blank_v1';
-    const DEFAULT_GREETING = 'Welcome to Money HQ. Your slate is blank — ask me to calculate your budget, or tell me to add a job, adjust bills, create a savings goal, or log a deposit.';
+    const STORAGE_KEY = 'money_hq_balanced_bpd_blank_v1';
+    const DEFAULT_GREETING = 'Welcome to Money HQ. Your slate is blank — ask me to calculate your budget, or tell me to add a job, adjust expenses, create a savings goal, or log a deposit.';
 
     const FREQ_MULTIPLIER = { weekly: 4, biweekly: 2, semimonthly: 2, monthly: 1 };
     const FREQ_LABELS = { weekly: 'Weekly', biweekly: 'Biweekly', semimonthly: 'Semi-Monthly', monthly: 'Monthly' };
@@ -1546,7 +1541,7 @@
       document.getElementById('extraPaycheckNote').textContent = m.biweeklyCount ? `Based on ${m.biweeklyCount} biweekly source(s), two 3-paycheck months can add ${fmtMoney(m.extraPaycheckAnnual)}/year toward your goals.` : 'Add a biweekly income source to calculate 3rd-paycheck bonus months automatically.';
     }
 
-    function renderSliders() {
+    function renderExpenses() {
       const m = computeMetrics();
       const pill = document.getElementById('sliderSurplusPill');
       pill.textContent = (m.surplus >= 0 ? '+' : '-') + fmtMoney(Math.abs(m.surplus));
@@ -1556,10 +1551,10 @@
       const varDefs = [['groceries','Groceries / mo',0,1500,10],['baseSavingsPerCheck','Base Savings / Check',0,1000,5],['flexSpending','Flex Spending / mo',0,2000,10]];
       document.getElementById('variableSlidersList').innerHTML = varDefs.map(([key, label, min, max, step]) => `<div class="slider-item"><div class="slider-label-row"><span class="slider-name">${label}</span><span class="slider-value-badge">${fmtMoney(state.variable[key])}</span></div><input type="range" class="diamond-slider" data-var="${key}" min="${min}" max="${max}" step="${step}" value="${state.variable[key] || 0}" /></div>`).join('');
       const customEl = document.getElementById('customSlidersList');
-      customEl.innerHTML = !state.customExpenses.length ? `<div style="font-size:12px;color:var(--text-muted);padding:6px 0;">No custom expenses yet. Tap "+ Custom" to add one.</div>` : state.customExpenses.map(exp => `<div class="slider-item"><div class="slider-label-row"><span class="slider-name">${escapeHtml(exp.name)} <span class="badge badge-noir" style="font-size:10px;padding:2px 6px;">${exp.category}</span></span><div style="display:flex;align-items:center;gap:6px;"><span class="slider-value-badge">${fmtMoney(exp.amount)}</span><button class="btn-icon-del" data-del-custom="${exp.id}">✕</button></div></div><input type="range" class="diamond-slider" data-custom="${exp.id}" min="0" max="2000" step="5" value="${exp.amount || 0}" /></div>`).join('');
-      document.querySelectorAll('[data-fixed]').forEach(inp => inp.oninput = () => { state.fixed[inp.dataset.fixed] = Number(inp.value); saveState(); renderSliders(); renderOverview(); });
-      document.querySelectorAll('[data-var]').forEach(inp => inp.oninput = () => { state.variable[inp.dataset.var] = Number(inp.value); saveState(); renderSliders(); renderOverview(); });
-      document.querySelectorAll('[data-custom]').forEach(inp => inp.oninput = () => { const item = state.customExpenses.find(e => e.id === inp.dataset.custom); if (item) { item.amount = Number(inp.value); saveState(); renderSliders(); renderOverview(); } });
+      customEl.innerHTML = !state.customExpenses.length ? `<div style="font-size:12px;color:var(--text-muted);padding:6px 0;">No custom expenses yet. Tap "+ Custom" to add one.</div>` : state.customExpenses.map(exp => `<div class="slider-item"><div class="slider-label-row"><span class="slider-name">${escapeHtml(exp.name)} <span class="badge badge-purple" style="font-size:10px;padding:2px 6px;">${exp.category}</span></span><div style="display:flex;align-items:center;gap:6px;"><span class="slider-value-badge">${fmtMoney(exp.amount)}</span><button class="btn-icon-del" data-del-custom="${exp.id}">✕</button></div></div><input type="range" class="diamond-slider" data-custom="${exp.id}" min="0" max="2000" step="5" value="${exp.amount || 0}" /></div>`).join('');
+      document.querySelectorAll('[data-fixed]').forEach(inp => inp.oninput = () => { state.fixed[inp.dataset.fixed] = Number(inp.value); saveState(); renderExpenses(); renderOverview(); });
+      document.querySelectorAll('[data-var]').forEach(inp => inp.oninput = () => { state.variable[inp.dataset.var] = Number(inp.value); saveState(); renderExpenses(); renderOverview(); });
+      document.querySelectorAll('[data-custom]').forEach(inp => inp.oninput = () => { const item = state.customExpenses.find(e => e.id === inp.dataset.custom); if (item) { item.amount = Number(inp.value); saveState(); renderExpenses(); renderOverview(); } });
       document.querySelectorAll('[data-del-custom]').forEach(btn => btn.onclick = () => { state.customExpenses = state.customExpenses.filter(e => e.id !== btn.dataset.delCustom); saveState(); renderAll(); showToast('Custom expense removed'); });
     }
 
@@ -1597,7 +1592,7 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function renderAll() { renderHeader(); renderOverview(); renderSliders(); renderGoals(); renderChat(); }
+    function renderAll() { renderHeader(); renderOverview(); renderExpenses(); renderGoals(); renderChat(); }
 
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
       const tab = btn.dataset.tab;
