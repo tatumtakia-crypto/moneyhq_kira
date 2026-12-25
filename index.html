@@ -117,7 +117,7 @@
       --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -1575,125 +1575,263 @@
         const checksLeft = perCheck > 0 ? Math.ceil(remaining / perCheck) : null;
         const etaDate = new Date(); etaDate.setMonth(etaDate.getMonth() + (checksLeft !== null ? Math.ceil(checksLeft / checks) : 0));
         const etaText = remaining === 0 ? 'Goal complete!' : checksLeft !== null ? `~${checksLeft} checks (${etaDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })})` : 'Set $/check for ETA';
-        return `<div class="goal-card"><div class="goal-top"><div><div class="goal-name">${escapeHtml(g.name)}</div><div class="goal-meta">${fmtMoney(perCheck)}/check · ${etaText}${g.autoSurplus ? ' · Auto-surplus' : ''}</div></div><span class="badge badge-diamond">${pct.toFixed(0)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div><div class="goal-stats"><span>${fmtMoney(saved)} saved</span><span>${fmtMoney(remaining)} left of ${fmtMoney(target)}</span></div><div class="goal-actions"><button class="btn-chip accent" data-quick-deposit="${g.id}" data-amt="25">+$25</button><button class="btn-chip accent" data-quick-deposit="${g.id}" data-amt="50">+$50</button><button class="btn-chip" data-open-deposit="${g.id}">Custom Deposit</button><button class="btn-chip" data-edit-goal="${g.id}">Edit</button></div></div>`;
+        return `<div class="goal-card"><div class="goal-top"><div><div class="goal-name">${escapeHtml(g.name)}</div><div class="goal-meta">${fmtMoney(perCheck)}/check · ${etaText}${g.autoSurplus ? ' · Auto-surplus' : ''}</div></div><span class="badge badge-diamond">${pct.toFixed(0)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div><div class="goal-stats"><span>${fmtMoney(saved)} saved</span><span>${fmtMoney(remaining)} to go · Target ${fmtMoney(target)}</span></div><div class="goal-actions"><button class="btn-chip accent" data-deposit-id="${g.id}">+ Deposit</button><button class="btn-chip" data-edit-goal="${g.id}">Edit</button></div></div>`;
       }).join('');
-      listEl.querySelectorAll('[data-quick-deposit]').forEach(btn => btn.onclick = () => { const goal = state.goals.find(g => g.id === btn.dataset.quickDeposit); if (!goal) return; goal.saved = (Number(goal.saved) || 0) + Number(btn.dataset.amt); saveState(); renderGoals(); renderOverview(); showToast(`Deposited $${btn.dataset.amt} into ${goal.name}`); });
-      listEl.querySelectorAll('[data-open-deposit]').forEach(btn => btn.onclick = () => openDepositModal(btn.dataset.openDeposit));
+
+      listEl.querySelectorAll('[data-deposit-id]').forEach(btn => btn.onclick = () => openDepositModal(btn.dataset.depositId));
       listEl.querySelectorAll('[data-edit-goal]').forEach(btn => btn.onclick = () => openGoalModal(btn.dataset.editGoal));
     }
 
+    window.undoAiAction = function (idx) {
+      const entry = undoStack[idx];
+      if (!entry) return;
+      state = cloneState(entry.snapshot);
+      undoStack.splice(idx, 1);
+      state.chatHistory.push({ role: 'ai', text: 'Undid last AI update.' });
+      saveState();
+      renderAll();
+      showToast('AI update undone');
+    };
+
     function renderChat() {
       const box = document.getElementById('chatMessages');
-      box.innerHTML = state.chatHistory.map(msg => msg.type === 'action_card'
-        ? `<div class="ai-action-card"><div class="ai-action-header"><span class="ai-action-title">◆ Budget Updated</span><button class="ai-undo-btn" data-undo-idx="${msg.undoIndex}" ${undoStack[msg.undoIndex] ? '' : 'disabled'}>Undo</button></div><ul class="ai-action-list">${(msg.lines || []).map(l => `<li>• ${escapeHtml(l)}</li>`).join('')}</ul></div>`
-        : `<div class="bubble ${msg.role === 'user' ? 'user' : 'ai'}">${escapeHtml(msg.text)}</div>`
-      ).join('');
-      box.querySelectorAll('[data-undo-idx]').forEach(btn => btn.onclick = () => { const idx = Number(btn.dataset.undoIdx); if (idx >= 0 && undoStack[idx]) { state = cloneState(undoStack[idx].snapshot); undoStack.splice(idx); saveState(); renderAll(); showToast('Reverted AI change'); } });
+      box.innerHTML = state.chatHistory.map(msg => {
+        const bubble = `<div class="bubble ${msg.role === 'user' ? 'user' : 'ai'}">${escapeHtml(msg.text)}</div>`;
+        if (!msg.action || !Array.isArray(msg.action.items) || !msg.action.items.length) return bubble;
+        const undoIdx = typeof msg.action.undoIndex === 'number' && undoStack[msg.action.undoIndex] ? msg.action.undoIndex : -1;
+        const card = `<div class="ai-action-card"><div class="ai-action-header"><span class="ai-action-title">Applied Update</span><button class="ai-undo-btn" type="button" ${undoIdx < 0 ? 'disabled' : `onclick="undoAiAction(${undoIdx})"`}>${undoIdx < 0 ? 'Undone' : 'Undo'}</button></div><ul class="ai-action-list">${msg.action.items.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul></div>`;
+        return bubble + card;
+      }).join('');
       box.scrollTop = box.scrollHeight;
     }
 
-    function renderAll() { renderHeader(); renderOverview(); renderExpenses(); renderGoals(); renderChat(); }
+    function handleLocalAi(userText) {
+      const clean = String(userText || '').trim();
+      if (!clean) return;
+      const lower = clean.toLowerCase();
+      state.chatHistory.push({ role: 'user', text: clean });
 
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
-      const tab = btn.dataset.tab;
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
-    }));
+      const m = computeMetrics();
+      const amounts = Array.from(clean.matchAll(/\$?\s*([\d,]+(?:\.\d+)?)/g)).map(x => Number(x[1].replace(/,/g, '')));
+      const firstAmt = amounts.length ? amounts[0] : null;
+      const changes = [];
 
+      const wantsIncome = /\b(job|income|paycheck|salary|pay|earn)\b/i.test(lower) && firstAmt !== null;
+      const wantsGoal = /\b(goal|emergency|save for|target)\b/i.test(lower) && !/\bdeposit\b/i.test(lower) && firstAmt !== null;
+      const wantsDeposit = /\b(deposit|put|add)\b/i.test(lower) && /\b(into|to)\b/i.test(lower) && firstAmt !== null;
+      const wantsRent = /\brent\b/i.test(lower) && firstAmt !== null;
+      const wantsGroceries = /\b(grocer|food)\b/i.test(lower);
+
+      let reply = '';
+
+      if (wantsIncome || wantsGoal || wantsRent || wantsGroceries || wantsDeposit) {
+        const undoIndex = undoStack.length;
+        pushUndo([]);
+
+        if (wantsIncome) {
+          const freq = /weekly(?!\s*bi)/i.test(lower) ? 'weekly' : /semi/i.test(lower) ? 'semimonthly' : /monthly/i.test(lower) ? 'monthly' : 'biweekly';
+          const name = /primary/i.test(lower) ? 'Primary Job' : 'Income Source';
+          state.incomes.push({ id: 'inc_' + Date.now(), name, amount: firstAmt, frequency: freq });
+          changes.push(`Income: ${name} · ${fmtMoney(firstAmt)}/${shortFreq(freq)}`);
+        }
+
+        if (wantsRent) {
+          state.fixed.rent = firstAmt;
+          changes.push(`Rent: ${fmtMoney(firstAmt)}/mo`);
+        }
+
+        if (wantsGroceries) {
+          const gAmt = wantsRent && amounts.length > 1 ? amounts[1] : firstAmt;
+          if (gAmt !== null) {
+            state.variable.groceries = gAmt;
+            changes.push(`Groceries: ${fmtMoney(gAmt)}/mo`);
+          }
+        }
+
+        if (wantsGoal) {
+          const gAmt = wantsIncome && amounts.length > 1 ? amounts[1] : firstAmt;
+          const gName = /emergency/i.test(lower) ? 'Emergency Fund' : 'Savings Goal';
+          state.goals.push({
+            id: 'goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            name: gName,
+            target: gAmt,
+            saved: 0,
+            perCheck: Math.max(25, Math.round(gAmt / 20)),
+            autoSurplus: false
+          });
+          changes.push(`Goal: ${gName} · Target ${fmtMoney(gAmt)}`);
+        }
+
+        if (wantsDeposit && state.goals.length) {
+          const targetGoal = state.goals[state.goals.length - 1];
+          targetGoal.saved = Math.min(Number(targetGoal.target) || firstAmt, (Number(targetGoal.saved) || 0) + firstAmt);
+          changes.push(`Deposit: +${fmtMoney(firstAmt)} to ${targetGoal.name}`);
+        }
+
+        if (changes.length) {
+          undoStack[undoIndex].summaryLines = changes.slice();
+          reply = 'Updated your Money HQ plan.';
+          state.chatHistory.push({ role: 'ai', text: reply, action: { undoIndex, items: changes } });
+          saveState();
+          renderAll();
+          return;
+        }
+        undoStack.pop();
+      }
+
+      if (/surplus|budget|how much|summary|status/i.test(lower)) {
+        const after = computeMetrics();
+        const sign = after.surplus >= 0 ? '+' : '-';
+        reply = `Income: ${fmtMoney(after.monthlyIncome)}/mo · Expenses: ${fmtMoney(after.totalExpenses)}/mo · Savings: ${fmtMoney(after.totalSavingsMonthly)}/mo · Surplus: ${sign}${fmtMoney(Math.abs(after.surplus))}/mo (${after.savingsRate.toFixed(1)}% savings rate).`;
+      } else {
+        reply = `Current surplus is ${(m.surplus >= 0 ? '+' : '-') + fmtMoney(Math.abs(m.surplus))}/mo. Try "Add a primary job paying $1,600 biweekly and a $1,000 emergency goal."`;
+      }
+
+      state.chatHistory.push({ role: 'ai', text: reply });
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderOverview();
+      renderExpenses();
+      renderGoals();
+      renderChat();
+    }
+
+    // Tabs
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b === btn));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Modals
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); }));
 
     function openIncomeModal(id = null) {
-      const delBtn = document.getElementById('deleteIncomeBtn');
-      if (id) {
-        const inc = state.incomes.find(i => i.id === id); if (!inc) return;
-        document.getElementById('incomeModalTitle').textContent = 'Edit Income Source';
-        document.getElementById('incomeId').value = inc.id; document.getElementById('incomeName').value = inc.name;
-        document.getElementById('incomeAmount').value = inc.amount; document.getElementById('incomeFrequency').value = inc.frequency;
-        delBtn.style.display = 'inline-block';
-      } else {
-        document.getElementById('incomeModalTitle').textContent = 'Add Income Source';
-        document.getElementById('incomeId').value = ''; document.getElementById('incomeName').value = state.incomes.length === 0 ? 'Primary Job' : '';
-        document.getElementById('incomeAmount').value = ''; document.getElementById('incomeFrequency').value = 'biweekly';
-        delBtn.style.display = 'none';
-      }
+      const inc = id ? state.incomes.find(i => i.id === id) : null;
+      document.getElementById('incomeModalTitle').textContent = inc ? 'Edit Income Source' : 'Add Income Source';
+      document.getElementById('incomeId').value = inc ? inc.id : '';
+      document.getElementById('incomeName').value = inc ? inc.name : '';
+      document.getElementById('incomeAmount').value = inc ? inc.amount : '';
+      document.getElementById('incomeFrequency').value = inc ? inc.frequency : 'biweekly';
+      document.getElementById('deleteIncomeBtn').style.display = inc ? 'inline-block' : 'none';
       openModal('incomeModal');
     }
 
     document.getElementById('openAddIncomeBtn').onclick = () => openIncomeModal();
     document.getElementById('saveIncomeBtn').onclick = () => {
-      const id = document.getElementById('incomeId').value, name = (document.getElementById('incomeName').value || 'Income Source').trim();
-      const amount = Math.max(0, Number(document.getElementById('incomeAmount').value) || 0), frequency = document.getElementById('incomeFrequency').value;
-      if (id) { const inc = state.incomes.find(i => i.id === id); if (inc) Object.assign(inc, { name, amount, frequency }); }
-      else state.incomes.push({ id: 'inc_' + Date.now(), name, amount, frequency });
-      saveState(); renderAll(); closeModal('incomeModal'); showToast('Income saved');
+      const id = document.getElementById('incomeId').value || 'inc_' + Date.now();
+      const name = (document.getElementById('incomeName').value || 'Income Source').trim();
+      const amount = Math.max(0, Number(document.getElementById('incomeAmount').value) || 0);
+      const frequency = document.getElementById('incomeFrequency').value;
+      const idx = state.incomes.findIndex(i => i.id === id);
+      if (idx >= 0) state.incomes[idx] = { id, name, amount, frequency };
+      else state.incomes.push({ id, name, amount, frequency });
+      saveState(); closeModal('incomeModal'); renderAll(); showToast('Income saved');
     };
-    document.getElementById('deleteIncomeBtn').onclick = () => { state.incomes = state.incomes.filter(i => i.id !== document.getElementById('incomeId').value); saveState(); renderAll(); closeModal('incomeModal'); showToast('Income removed'); };
+    document.getElementById('deleteIncomeBtn').onclick = () => {
+      const id = document.getElementById('incomeId').value;
+      state.incomes = state.incomes.filter(i => i.id !== id);
+      saveState(); closeModal('incomeModal'); renderAll(); showToast('Income deleted');
+    };
 
-    document.getElementById('openAddExpenseBtn').onclick = () => { document.getElementById('customExpenseName').value = ''; document.getElementById('customExpenseAmount').value = ''; document.getElementById('customExpenseCategory').value = 'fixed'; openModal('expenseModal'); };
+    document.getElementById('openAddExpenseBtn').onclick = () => {
+      document.getElementById('customExpenseName').value = '';
+      document.getElementById('customExpenseAmount').value = '';
+      document.getElementById('customExpenseCategory').value = 'fixed';
+      openModal('expenseModal');
+    };
     document.getElementById('saveExpenseBtn').onclick = () => {
-      state.customExpenses.push({ id: 'exp_' + Date.now(), name: (document.getElementById('customExpenseName').value || 'Custom Expense').trim(), amount: Math.max(0, Number(document.getElementById('customExpenseAmount').value) || 0), category: document.getElementById('customExpenseCategory').value });
-      saveState(); renderAll(); closeModal('expenseModal'); showToast('Custom expense added');
+      const name = (document.getElementById('customExpenseName').value || 'Custom Expense').trim();
+      const amount = Math.max(0, Number(document.getElementById('customExpenseAmount').value) || 0);
+      const category = document.getElementById('customExpenseCategory').value;
+      state.customExpenses.push({ id: 'exp_' + Date.now(), name, amount, category });
+      saveState(); closeModal('expenseModal'); renderAll(); showToast('Expense added');
     };
 
     function openGoalModal(id = null) {
-      const delBtn = document.getElementById('deleteGoalBtn');
-      if (id) {
-        const g = state.goals.find(item => item.id === id); if (!g) return;
-        document.getElementById('goalModalTitle').textContent = 'Edit Savings Goal';
-        document.getElementById('goalId').value = g.id; document.getElementById('goalName').value = g.name;
-        document.getElementById('goalTarget').value = g.target; document.getElementById('goalSaved').value = g.saved;
-        document.getElementById('goalPerCheck').value = g.perCheck; document.getElementById('goalAutoSurplus').checked = Boolean(g.autoSurplus);
-        delBtn.style.display = 'inline-block';
-      } else {
-        document.getElementById('goalModalTitle').textContent = 'New Savings Goal';
-        document.getElementById('goalId').value = ''; document.getElementById('goalName').value = '';
-        document.getElementById('goalTarget').value = ''; document.getElementById('goalSaved').value = '0';
-        document.getElementById('goalPerCheck').value = '25'; document.getElementById('goalAutoSurplus').checked = false;
-        delBtn.style.display = 'none';
-      }
+      const g = id ? state.goals.find(x => x.id === id) : null;
+      document.getElementById('goalModalTitle').textContent = g ? 'Edit Savings Goal' : 'New Savings Goal';
+      document.getElementById('goalId').value = g ? g.id : '';
+      document.getElementById('goalName').value = g ? g.name : '';
+      document.getElementById('goalTarget').value = g ? g.target : '1000';
+      document.getElementById('goalSaved').value = g ? g.saved : '0';
+      document.getElementById('goalPerCheck').value = g ? g.perCheck : '25';
+      document.getElementById('goalAutoSurplus').checked = g ? Boolean(g.autoSurplus) : false;
+      document.getElementById('deleteGoalBtn').style.display = g ? 'inline-block' : 'none';
       openModal('goalModal');
     }
 
     document.getElementById('openAddGoalBtn').onclick = () => openGoalModal();
     document.getElementById('saveGoalBtn').onclick = () => {
-      const id = document.getElementById('goalId').value, payload = { name: (document.getElementById('goalName').value || 'Savings Goal').trim(), target: Math.max(1, Number(document.getElementById('goalTarget').value) || 100), saved: Math.max(0, Number(document.getElementById('goalSaved').value) || 0), perCheck: Math.max(0, Number(document.getElementById('goalPerCheck').value) || 0), autoSurplus: document.getElementById('goalAutoSurplus').checked };
-      if (id) { const g = state.goals.find(item => item.id === id); if (g) Object.assign(g, payload); }
-      else state.goals.push({ id: 'goal_' + Date.now(), ...payload });
-      saveState(); renderAll(); closeModal('goalModal'); showToast('Goal saved');
+      const id = document.getElementById('goalId').value || 'goal_' + Date.now();
+      const entry = {
+        id,
+        name: (document.getElementById('goalName').value || 'Savings Goal').trim(),
+        target: Math.max(1, Number(document.getElementById('goalTarget').value) || 1),
+        saved: Math.max(0, Number(document.getElementById('goalSaved').value) || 0),
+        perCheck: Math.max(0, Number(document.getElementById('goalPerCheck').value) || 0),
+        autoSurplus: document.getElementById('goalAutoSurplus').checked
+      };
+      const idx = state.goals.findIndex(x => x.id === id);
+      if (idx >= 0) state.goals[idx] = entry;
+      else state.goals.push(entry);
+      saveState(); closeModal('goalModal'); renderAll(); showToast('Goal saved');
     };
-    document.getElementById('deleteGoalBtn').onclick = () => { state.goals = state.goals.filter(g => g.id !== document.getElementById('goalId').value); saveState(); renderAll(); closeModal('goalModal'); showToast('Goal deleted'); };
+    document.getElementById('deleteGoalBtn').onclick = () => {
+      const id = document.getElementById('goalId').value;
+      state.goals = state.goals.filter(x => x.id !== id);
+      saveState(); closeModal('goalModal'); renderAll(); showToast('Goal deleted');
+    };
 
-    function openDepositModal(goalId) { const g = state.goals.find(item => item.id === goalId); if (!g) return; document.getElementById('depositGoalId').value = g.id; document.getElementById('depositModalTitle').textContent = `Deposit · ${g.name}`; document.getElementById('depositAmount').value = ''; openModal('depositModal'); }
-    document.getElementById('saveDepositBtn').onclick = () => { const g = state.goals.find(item => item.id === document.getElementById('depositGoalId').value); const amt = Math.max(0, Number(document.getElementById('depositAmount').value) || 0); if (g && amt > 0) { g.saved = (Number(g.saved) || 0) + amt; saveState(); renderAll(); showToast(`Added ${fmtMoney(amt)} to ${g.name}`); } closeModal('depositModal'); };
-    document.getElementById('resetDefaultsBtn').onclick = () => { state = cloneState(DEFAULT_STATE); undoStack = []; saveState(); renderAll(); showToast('Reset to blank slate'); };
-
-    function applyLocalBudgetCommands(prompt) {
-      const text = prompt.toLowerCase(), changes = [];
-      const jobMatch = text.match(/add\s+(?:a\s+)?(?:primary\s+|second\s+|2nd\s+)?job\s+(?:paying\s+)?\$?([\d,]+)\s*(weekly|biweekly|semi-?monthly|monthly)?/i);
-      if (jobMatch) { const amount = Number(jobMatch[1].replace(/,/g, '')); const freqRaw = (jobMatch[2] || 'biweekly').replace(/[^a-z]/g, ''); const frequency = freqRaw === 'semimonthly' ? 'semimonthly' : (FREQ_MULTIPLIER[freqRaw] ? freqRaw : 'biweekly'); const name = /second|2nd/.test(text) ? 'Second Job' : (state.incomes.length === 0 ? 'Primary Job' : `Income ${state.incomes.length + 1}`); state.incomes.push({ id: 'inc_' + Date.now(), name, amount, frequency }); changes.push(`Added ${name}: ${fmtMoney(amount)} (${FREQ_LABELS[frequency]})`); }
-      const goalMatch = text.match(/(?:add|create)\s+(?:a\s+)?\$?([\d,]+)\s+([a-z0-9\s]+?)\s+goal/i);
-      if (goalMatch) { const target = Number(goalMatch[1].replace(/,/g, '')); const name = goalMatch[2].trim().replace(/\b\w/g, c => c.toUpperCase()); state.goals.push({ id: 'goal_' + Date.now(), name, target, saved: 0, perCheck: 25, autoSurplus: false }); changes.push(`Added goal: ${name} (${fmtMoney(target)})`); }
-      const rentMatch = text.match(/rent\s+(?:to|at|is)\s+\$?([\d,]+)/i);
-      if (rentMatch) { state.fixed.rent = Number(rentMatch[1].replace(/,/g, '')); changes.push(`Set rent to ${fmtMoney(state.fixed.rent)}`); }
-      const grocMatch = text.match(/groceries\s+(?:to|at|is)\s+\$?([\d,]+)/i);
-      if (grocMatch) { state.variable.groceries = Number(grocMatch[1].replace(/,/g, '')); changes.push(`Set groceries to ${fmtMoney(state.variable.groceries)}`); }
-      if (!changes.length) return null;
-      pushUndo(changes); const undoIndex = undoStack.length - 1; saveState(); renderAll(); return { changes, undoIndex };
+    function openDepositModal(goalId) {
+      const g = state.goals.find(x => x.id === goalId);
+      if (!g) return;
+      document.getElementById('depositModalTitle').textContent = `Deposit · ${g.name}`;
+      document.getElementById('depositGoalId').value = g.id;
+      document.getElementById('depositAmount').value = '50';
+      openModal('depositModal');
     }
+    document.getElementById('saveDepositBtn').onclick = () => {
+      const id = document.getElementById('depositGoalId').value;
+      const amt = Math.max(0, Number(document.getElementById('depositAmount').value) || 0);
+      const g = state.goals.find(x => x.id === id);
+      if (g && amt > 0) {
+        g.saved = Math.min(Number(g.target) || g.saved + amt, (Number(g.saved) || 0) + amt);
+        saveState();
+      }
+      closeModal('depositModal'); renderAll(); showToast('Deposit added');
+    };
 
-    document.querySelectorAll('.prompt-chip').forEach(chip => chip.onclick = () => { document.getElementById('chatInput').value = chip.dataset.prompt; document.getElementById('chatForm').requestSubmit(); });
-    document.getElementById('clearChatBtn').onclick = () => { state.chatHistory = [{ role: 'ai', text: DEFAULT_GREETING }]; saveState(); renderChat(); };
+    document.getElementById('resetDefaultsBtn').onclick = () => {
+      state = cloneState(DEFAULT_STATE);
+      undoStack = [];
+      saveState(); renderAll(); showToast('Reset to blank slate');
+    };
+
     document.getElementById('chatForm').addEventListener('submit', e => {
-      e.preventDefault(); const input = document.getElementById('chatInput'); const prompt = input.value.trim(); if (!prompt) return; input.value = '';
-      state.chatHistory.push({ role: 'user', text: prompt });
-      const mutation = applyLocalBudgetCommands(prompt);
-      if (mutation) state.chatHistory.push({ type: 'action_card', lines: mutation.changes, undoIndex: mutation.undoIndex });
-      const m = computeMetrics();
-      state.chatHistory.push({ role: 'ai', text: `Monthly take-home: ${fmtMoney(m.monthlyIncome)}\nFixed bills: ${fmtMoney(m.fixedBills)} · Groceries: ${fmtMoney(m.groceries)} · Savings alloc: ${fmtMoney(m.totalSavingsMonthly)}\nCurrent surplus/deficit: ${m.surplus >= 0 ? '+' : '-'}${fmtMoney(Math.abs(m.surplus))}` });
-      saveState(); renderAll();
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      handleLocalAi(text);
     });
+
+    document.querySelectorAll('.prompt-chip').forEach(chip => chip.addEventListener('click', () => handleLocalAi(chip.dataset.prompt)));
+    document.getElementById('clearChatBtn').onclick = () => {
+      state.chatHistory = [{ role: 'ai', text: DEFAULT_GREETING }];
+      saveState(); renderChat(); showToast('Chat cleared');
+    };
 
     renderAll();
   </script>
